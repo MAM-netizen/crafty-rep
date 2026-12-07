@@ -55,7 +55,7 @@ Use the bundled official **Zapcraft Studio** wordmark assets in `resources/brand
   - **Best on**: Light, warm cream, off-white, or pastel surfaces.
 - **Usage Rules**:
   - Always preserve the original aspect ratio (`~1.72:1`) and natural upward slant — never stretch, rotate flat, or crowd the logo against borders.
-  - Because macOS CoreSVG blocks external `<image href>` file paths, composite the trimmed PNG onto the rasterized `300 DPI` backing PNG using Swift `CoreGraphics` (and optionally embed it as a `data:image/png;base64,...` URI inside the master `.svg` for external vector editors).
+  - To keep master `.svg` files self-contained across macOS, Windows, and external vector editors, embed the trimmed PNG as a `data:image/png;base64,...` URI (or composite with Pillow when targeting raster-only outputs).
 - **Sticker Count**: **6 individual die-cut stickers** (imported separately into Cricut Design Space).
 - **Sticker Sheet Size**: **`6.45" × 9.825"`** exact trim (`1935 × 2948 px` @ **300 DPI**; also export a **600 DPI** `3870 × 5895 px` version if Cricut Design Space triggers a false-positive low-resolution warning on tall sheets), imported separately into Cricut Design Space (Cricut's own Add Bleed toggle handles edge bleed).
 - **Sticker Border**: Clean, uniform solid `#FFFFFF` die-cut vinyl rim (`~2–2.5 mm`) over a pure transparent alpha channel—no drop shadows baked onto the transparent PNG.
@@ -80,25 +80,25 @@ Confirm (or infer from provided files):
 Do **not** skip this gate unless the user explicitly says to surprise them or already provided exact final titles, typography, and product specs.
 
 ### 3. Design or Extract & Sanitize All Stickers
-- **If designing from scratch**: Author clean vector SVGs (`3.0"` finished on `3.25"` artboard = `975 × 975 px` @ 300 DPI) with bold consistent outlines, cel/duotone shading, and a smooth single-loop `#FFFFFF` vinyl border generated via `scripts/diecut_contour.swift`.
+- **If designing from scratch**: Author clean vector SVGs (`3.0"` finished on `3.25"` artboard = `975 × 975 px` @ 300 DPI) with bold consistent outlines, cel/duotone shading, and a smooth single-loop `#FFFFFF` vinyl border generated via `python scripts/diecut_contour.py`.
 - **If using user-provided sticker assets**:
-  - Inspect each source image (`read_file` + edge color probe) to classify its background:
-    - *Flat beige/gray background* → flood-fill from image borders up to the pure-white vinyl rim (`scripts/extract_sticker.swift`).
-    - *White background with drop shadow* or *fake checkerboard background* → segment artwork pixels by darkness/chroma, compute Euclidean Distance Transform, and rebuild a spotless pure `#FFFFFF` die-cut vinyl border.
-  - Run `scripts/cricut_sanitize.swift` on **every** sticker PNG to strip disconnected stray edge pixels and embed `300 DPI` PNG metadata.
+  - Inspect each source image (`read_file` + edge color probe via `python scripts/extract_sticker.py probe <img_path>`) to classify its background:
+    - *Flat beige/gray background* → flood-fill from image borders up to the pure-white vinyl rim (`python scripts/extract_sticker.py extract <in> <out.png> beige`).
+    - *White background with drop shadow* or *fake checkerboard background* → segment artwork pixels by darkness/chroma, compute Euclidean Distance Transform, and rebuild a spotless pure `#FFFFFF` die-cut vinyl border (`python scripts/rebuild_white_border.py`).
+  - Run `python scripts/cricut_sanitize.py` on **every** sticker PNG to strip disconnected stray edge pixels and embed `300 DPI` PNG metadata.
 
 ### 4. Design the Backing (Sticker Sheet vs. Cardstock Product Backing Card)
 1. **If designing a Sticker Sheet**:
-   - Trace each sanitized sticker's exact closed cubic Bézier contour with `scripts/diecut_contour.swift` (`offset = 1`).
+   - Trace each sanitized sticker's exact closed cubic Bézier contour with `python scripts/diecut_contour.py` (`offset = 1`).
    - Build the sheet in scalable vector SVG at exact `W × H` (`1935 × 2948` for `6.45" × 9.825"` @ 300 DPI) with a continuous scene extending each sticker's world, plus **96%-inset dashed placement silhouettes with just the sticker name** centered inside each slot.
    - Footer: Optional concise sticker-sheet strip (e.g., brand name, pack count, or vinyl spec — never "keepsake card" copy).
 2. **If designing a Cardstock Product Backing Card (for large die-cut stickers)**:
    - **Do NOT add placement slots, pockets, or dashed outlines**—the stickers are already die-cut ready.
    - Build a clean retail display card at the requested cardstock dimensions (300 DPI) with brand/collection header, complementary border/background art, a clean open central zone where the loose die-cut sticker(s) sit with high contrast, and optional hang-hole clearance / vinyl spec / shop handle.
-3. Rasterize the backing SVG to `300 DPI` PNG with `scripts/svg2png.swift`.
+3. Rasterize the backing SVG to `300 DPI` PNG with `python scripts/svg2png.py`.
 
 ### 5. Composite Reference & Showcase Mockups
-Using Swift `CoreGraphics` (never `<image href>` inside macOS CoreSVG, which blocks external file URIs):
+Using Python **Pillow** (cross-platform on macOS and Windows; avoid relying on macOS CoreSVG for external `<image href>` URIs):
 1. Render **`sheet-with-stickers-applied-300dpi.png`** — all stickers mounted at their exact target coordinates with subtle realistic vinyl drop shadows.
 2. Render **`before-and-after-peel-showcase.png`** — a clean side-by-side presentation showing:
    - **01 // Stickers Applied** (full assembled sheet)
@@ -109,7 +109,7 @@ Inspect **all** rendered PNGs with `read_file` before finishing:
 - Check every extracted sticker on a **dark background** to verify zero gray shadow halos, zero checkerboard residue, and intact white borders.
 - Check the **empty backing card** to verify every sticker-name placement label sits cleanly inside its dashed silhouette with high contrast and zero clipped letters.
 - Check the **applied sheet** to verify zero overlapping stickers, zero peeking dashed pocket lines, clean header clearance, and natural alignment with surrounding props.
-- Verify exact pixel dimensions, `300 DPI`, and `hasAlpha: yes` on every PNG via `sips`.
+- Verify exact pixel dimensions, `300 DPI`, and `hasAlpha: True` on every PNG via `python scripts/inspect_png.py <files...>`.
 
 ### 7. Export Deliverables & Cricut Import Guide
 Organize all outputs cleanly inside `<project-slug>-sticker-backing/`:
@@ -124,19 +124,21 @@ Organize all outputs cleanly inside `<project-slug>-sticker-backing/`:
 
 ## Bundled Helper Scripts (`scripts/`)
 
-Compile on macOS with `swiftc -O -module-cache-path /tmp/clang-cache <script.swift> -o /tmp/<bin>`:
+Cross-platform Python scripts (macOS & Windows; install dependencies once with `pip install -r scripts/requirements.txt`, plus `playwright install chromium` if Chromium/Edge/Chrome is not already available):
 
-- `scripts/svg2png.swift` — Rasterizes SVG to exact pixel dimensions with `300 DPI` metadata and full alpha transparency via `Cocoa`/`CoreGraphics`.
-- `scripts/diecut_contour.swift` — Computes a 2D Euclidean Distance Transform + Marching Squares + arc-length resampled Catmull-Rom cubic Bézier contour (`M ... C ... Z`) from any SVG or transparent PNG.
-- `scripts/extract_sticker.swift` — Probes edge colors and extracts die-cut stickers from flat beige/gray backgrounds.
-- `scripts/rebuild_white_border.swift` — Segments colored/ink artwork from white-shadow or fake-checkerboard backgrounds and rebuilds a clean solid `#FFFFFF` vinyl border via Euclidean Distance Transform.
-- `scripts/cricut_sanitize.swift` — Keeps only the single largest connected opaque component, removing stray semi-transparent speckles for clean Cricut Print-Then-Cut tracing.
+- `scripts/svg2png.py` — Rasterizes SVG to exact pixel dimensions with `300 DPI` (or custom DPI) metadata and full alpha transparency (`resvg_py` / `playwright` / `cairosvg`, with macOS `svg2png.swift` fallback).
+- `scripts/diecut_contour.py` — Computes a 2D Euclidean Distance Transform + Marching Squares + arc-length resampled Catmull-Rom cubic Bézier contour (`M ... C ... Z`) from any SVG or transparent PNG.
+- `scripts/extract_sticker.py` — Probes edge colors and extracts die-cut stickers from flat beige/gray or white+shadow backgrounds.
+- `scripts/rebuild_white_border.py` — Segments colored/ink artwork from white-shadow or fake-checkerboard backgrounds and rebuilds a clean solid `#FFFFFF` vinyl border via Euclidean Distance Transform.
+- `scripts/cricut_sanitize.py` — Keeps only the single largest connected opaque component, removing stray semi-transparent speckles for clean Cricut Print-Then-Cut tracing.
+- `scripts/inspect_png.py` — Cross-platform PNG QA inspector (dimensions, color mode, DPI metadata, alpha range).
+
+*(Legacy macOS-only `.swift` equivalents remain in `scripts/` for reference.)*
 
 ---
 
-## macOS / CoreSVG Technical Pitfalls to Avoid
+## Technical Pitfalls to Avoid
 
-- **No `<textPath>`**: macOS CoreSVG ignores `<textPath>`; place curved arc text mathematically per character with `translate(x,y) rotate(deg)`.
-- **Optical Vertical Centering**: CoreSVG shifts `dominant-baseline="central"` slightly high on uppercase display text; compute optical cap-height center via `y = cy + fontSize * 0.35`.
-- **No External `<image href>` in CoreSVG**: Composite raster stickers onto vector-rendered PNGs using Swift `CGContext` instead.
-- **No `qlmanage` in sandbox**: Always rasterize with `scripts/svg2png.swift` and compile Swift with `-module-cache-path /tmp/clang-cache`.
+- **Embedded Logos in Master SVGs**: Embed raster brand logos as `data:image/png;base64,...` URIs inside `.svg` files so they render identically across macOS, Windows, and vector editors.
+- **No `qlmanage` in sandbox**: Always rasterize with `python scripts/svg2png.py`.
+- **Optical Vertical Centering**: When targeting macOS CoreSVG compatibility, `dominant-baseline="central"` can shift slightly high on uppercase display text; compute optical cap-height center via `y = cy + fontSize * 0.35`.
