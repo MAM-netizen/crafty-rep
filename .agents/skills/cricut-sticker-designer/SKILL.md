@@ -27,7 +27,7 @@ Apply these fundamentals to every sticker and backing card:
 4. **Color with purpose**: Extract and lock a unified palette from the user's assets (matching the exact ink outline hue—e.g., warm espresso `#3B2318` for storybook sets or obsidian `#11131A` for bold vector sets—plus 1 dominant color, 1–2 accents, and warm/neutral paper tones).
 5. **Mutual Storytelling ("Backing Completes Stickers & Vice Versa")**:
    - **Stickers Applied**: The backing is a continuous scene/world (e.g., multi-room home, desk, landscape, or workshop) whose props, lighting, and architecture extend seamlessly beyond each sticker's white vinyl border—while the stickers populate and bring the backing scene to life.
-   - **Clean Placement Guides**: Underneath each sticker's exact silhouette sits an inset (`96%` scale) subtle dashed outline with **only the sticker's name** (e.g., `01 — SPREADING HOLIDAY CHEER`)—completely hidden once mounted, making hand-assembly fast and unmistakable without unnecessary after-peel doodles or jokes.
+   - **Clean Placement Guides**: Underneath each sticker's exact silhouette sits an inset (`96%` scale) subtle soft-filled contour silhouette (**no dashed outline stroke**) with **only the sticker's name** (e.g., `01 — SPREADING HOLIDAY CHEER`)—completely hidden once mounted, making hand-assembly fast and unmistakable without unnecessary after-peel doodles or jokes.
 
 ---
 
@@ -36,7 +36,7 @@ Apply these fundamentals to every sticker and backing card:
 Unless the user specifies different dimensions or counts, use these proven defaults:
 
 - **Format Distinction (Always Confirm Which Format)**:
-  - **Sticker Sheet (Default)**: A multi-sticker sheet (`6.45" × 9.825"`) with **6 individual stickers** imported separately to Cricut alongside the sheet backing. Includes dashed `96%`-inset placement silhouettes with **only the sticker name** for fast assembly. The backing is a **disposable sticker sheet**, **not** a keepsake card—never add "keep as a keepsake card" copy or after-peel doodles.
+  - **Sticker Sheet (Default)**: A multi-sticker sheet (`6.45" × 9.825"`) with **6 individual stickers** imported separately to Cricut alongside the sheet backing. Includes soft-filled `96%`-inset contour silhouettes (**no dashed outline strokes**) with **only the sticker name** for fast assembly. The backing is a **disposable sticker sheet**, **not** a keepsake card—never add "keep as a keepsake card" copy or after-peel doodles.
   - **Cardstock Product Backing Card**: Used for **large individual die-cut vinyl stickers** (e.g., packaged loose in a clear sleeve/poly bag). **No placement slots, pockets, or dashed outlines**—since the stickers are already die-cut ready. Instead, design a clean retail display card with brand/collection header, complementary framing or atmospheric backdrop, an uncluttered central display zone so the die-cut sticker(s) pop, and optional retail details (vinyl specs, social/shop handle, and **optional hang-hole safe zone** — always keep the hang hole as an option and confirm with the user whether to include one).
 
 ---
@@ -91,7 +91,7 @@ Do **not** skip this gate unless the user explicitly says to surprise them or al
 ### 4. Design the Backing (Sticker Sheet vs. Cardstock Product Backing Card)
 1. **If designing a Sticker Sheet**:
    - Trace each sanitized sticker's exact closed cubic Bézier contour with `python scripts/diecut_contour.py` (`offset = 1`).
-   - Build the sheet in scalable vector SVG at exact `W × H` (`1935 × 2948` for `6.45" × 9.825"` @ 300 DPI) with a continuous scene extending each sticker's world, plus **96%-inset dashed placement silhouettes with just the sticker name** centered inside each slot.
+   - Build the sheet in scalable vector SVG at exact `W × H` (`1935 × 2948` for `6.45" × 9.825"` @ 300 DPI) with a continuous scene extending each sticker's world, plus **96%-inset soft-filled contour silhouettes (no dashed outline strokes) with just the sticker name** centered inside each slot.
    - Footer: Optional concise sticker-sheet strip (e.g., brand name, pack count, or vinyl spec — never "keepsake card" copy).
 2. **If designing a Cardstock Product Backing Card (for large die-cut stickers)**:
    - **Do NOT add placement slots, pockets, or dashed outlines**—the stickers are already die-cut ready.
@@ -108,8 +108,8 @@ Using Python **Pillow** (cross-platform on macOS and Windows; avoid relying on m
 ### 6. Ruthless Visual QA (Mandatory)
 Inspect **all** rendered PNGs with `read_file` before finishing:
 - Check every extracted sticker on a **dark background** to verify zero gray shadow halos, zero checkerboard residue, and intact white borders.
-- Check the **empty backing card** to verify every sticker-name placement label sits cleanly inside its dashed silhouette with high contrast and zero clipped letters.
-- Check the **applied sheet** to verify zero overlapping stickers, zero peeking dashed pocket lines, clean header clearance, and natural alignment with surrounding props.
+- Check the **empty backing card** to verify every sticker-name placement label sits cleanly inside its soft-filled contour silhouette (with no dashed outline strokes) with high contrast and zero clipped letters.
+- Check the **applied sheet** to verify zero overlapping stickers, zero peeking placement silhouettes, clean header clearance, and natural alignment with surrounding props.
 - Verify exact pixel dimensions, `300 DPI` / `600 DPI` metadata, and `hasAlpha: True` on every exported PNG (backing sheets and both `300dpi/` and `600dpi/` sticker sets) via `python scripts/inspect_png.py <files...>`.
 
 ### 7. Export Deliverables & Cricut Import Guide
