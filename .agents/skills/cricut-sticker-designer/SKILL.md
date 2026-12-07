@@ -4,10 +4,11 @@ description: >-
   End-to-end graphic design and Cricut Print-Then-Cut production workflow for vinyl sticker sets
   and mutually-completing backing sheets. Combines graphic design fundamentals (hierarchy, grids,
   typography, cohesive color systems, ruthless visual QA) with Cricut-ready asset extraction,
-  stray-pixel sanitization, exact-trim backing card design (default 6.45" x 9.825" @ 300 DPI),
-  clean sticker-name placement guides, and Cricut Design Space import sizing guides. Use whenever
-  the user wants to design vinyl stickers from scratch or provided assets, create a complementary
-  sticker backing sheet, or export Cricut Print-Then-Cut sticker packs.
+  stray-pixel sanitization, exact-trim clean backing sheet design (default 6.45" x 9.825" @ 300/600 DPI)
+  with zero printed silhouettes, and exact Cricut Design Space (W, H, X, Y) placement guides for
+  single-sheet Kiss-Cut stickers + Die-Cut backing sheet workflows. Use whenever the user wants to
+  design vinyl stickers from scratch or provided assets, create a complementary sticker backing
+  sheet, or export Cricut Print-Then-Cut sticker packs.
 category: creative-design
 ---
 
@@ -27,7 +28,7 @@ Apply these fundamentals to every sticker and backing card:
 4. **Color with purpose**: Extract and lock a unified palette from the user's assets (matching the exact ink outline hue—e.g., warm espresso `#3B2318` for storybook sets or obsidian `#11131A` for bold vector sets—plus 1 dominant color, 1–2 accents, and warm/neutral paper tones).
 5. **Mutual Storytelling ("Backing Completes Stickers & Vice Versa")**:
    - **Stickers Applied**: The backing is a continuous scene/world (e.g., multi-room home, desk, landscape, or workshop) whose props, lighting, and architecture extend seamlessly beyond each sticker's white vinyl border—while the stickers populate and bring the backing scene to life.
-   - **Clean Placement Guides**: Underneath each sticker's exact silhouette sits an inset (`96%` scale) subtle soft-filled contour silhouette (**no dashed outline stroke**) with **only the sticker's name** (e.g., `01 — SPREADING HOLIDAY CHEER`)—completely hidden once mounted, making hand-assembly fast and unmistakable without unnecessary after-peel doodles or jokes.
+   - **Clean Printable Backing (Zero Silhouettes by Default)**: For Cricut Design Space **Kiss-Cut stickers + Die-Cut backing sheet** workflows printed together, **do NOT print sticker silhouettes, dashed outlines, or placement labels on the backing sheet**. Printed silhouettes force tedious resizing/shifting in Design Space (which distorts relative sticker scale or leaves silhouettes peeking out in the print). Instead, keep the printable backing completely clean and provide **exact top-left `(X, Y)` coordinates + `(W, H)` dimensions** in `CRICUT_IMPORT_GUIDE.md` (anchored to Backing at `X: 0.00", Y: 0.00"`) so every sticker lands on the exact pixel designed for the scene. *(Only add compact centered text placement labels—never tight 96% contour silhouettes—if the user explicitly requests a separate hand-assembled sheet.)*
 
 ---
 
@@ -36,7 +37,7 @@ Apply these fundamentals to every sticker and backing card:
 Unless the user specifies different dimensions or counts, use these proven defaults:
 
 - **Format Distinction (Always Confirm Which Format)**:
-  - **Sticker Sheet (Default)**: A multi-sticker sheet (`6.45" × 9.825"`) with **6 individual stickers** imported separately to Cricut alongside the sheet backing. Includes soft-filled `96%`-inset contour silhouettes (**no dashed outline strokes**) with **only the sticker name** for fast assembly. The backing is a **disposable sticker sheet**, **not** a keepsake card—never add "keep as a keepsake card" copy or after-peel doodles.
+  - **Sticker Sheet (Default)**: A multi-sticker sheet (`6.45" × 9.825"`) printed together in Cricut Design Space (**Die-Cut backing sheet + Kiss-Cut individual stickers**). Keep the printable backing **clean with zero silhouettes or placement labels** so nothing peeks out in the print; deliver exact **`(W, H, X, Y)` toolbar coordinates** in `CRICUT_IMPORT_GUIDE.md` (with Backing anchored at `X: 0.00", Y: 0.00"`). The backing is a **disposable sticker sheet**, **not** a keepsake card—never add "keep as a keepsake card" copy or after-peel doodles.
   - **Cardstock Product Backing Card**: Used for **large individual die-cut vinyl stickers** (e.g., packaged loose in a clear sleeve/poly bag). **No placement slots, pockets, or dashed outlines**—since the stickers are already die-cut ready. Instead, design a clean retail display card with brand/collection header, complementary framing or atmospheric backdrop, an uncluttered central display zone so the die-cut sticker(s) pop, and optional retail details (vinyl specs, social/shop handle, and **optional hang-hole safe zone** — always keep the hang hole as an option and confirm with the user whether to include one).
 
 ---
@@ -90,9 +91,9 @@ Do **not** skip this gate unless the user explicitly says to surprise them or al
 
 ### 4. Design the Backing (Sticker Sheet vs. Cardstock Product Backing Card)
 1. **If designing a Sticker Sheet**:
-   - Trace each sanitized sticker's exact closed cubic Bézier contour with `python scripts/diecut_contour.py` (`offset = 1`).
-   - Build the sheet in scalable vector SVG at exact `W × H` (`1935 × 2948` for `6.45" × 9.825"` @ 300 DPI) with a continuous scene extending each sticker's world, plus **96%-inset soft-filled contour silhouettes (no dashed outline strokes) with just the sticker name** centered inside each slot.
-   - Footer: Optional concise sticker-sheet strip (e.g., brand name, pack count, or vinyl spec — never "keepsake card" copy).
+   - Build the sheet in scalable vector SVG at exact `W × H` (`1935 × 2948` for `6.45" × 9.825"` @ 300 DPI) with a continuous scene extending each sticker's world and **zero printed silhouettes or placement labels** on the printable sheet.
+   - Record each sticker's exact top-left **`X = (cx - w/2) / 300`** and **`Y = (cy - h/2) / 300`** (in inches, 3 decimal places) alongside `W` and `H` for `CRICUT_IMPORT_GUIDE.md`.
+   - Footer: Optional concise sticker-sheet strip (e.g., brand name, pack count, or user-confirmed vinyl spec — never "keepsake card" copy).
 2. **If designing a Cardstock Product Backing Card (for large die-cut stickers)**:
    - **Do NOT add placement slots, pockets, or dashed outlines**—the stickers are already die-cut ready.
    - Build a clean retail display card at the requested cardstock dimensions (300 DPI) with brand/collection header, complementary border/background art, a clean open central zone where the loose die-cut sticker(s) sit with high contrast, and optional hang-hole clearance / vinyl spec / shop handle.
@@ -103,13 +104,13 @@ Using Python **Pillow** (cross-platform on macOS and Windows; avoid relying on m
 1. Render **`sheet-with-stickers-applied-300dpi.png`** — all stickers mounted at their exact target coordinates with subtle realistic vinyl drop shadows.
 2. Render **`before-and-after-peel-showcase.png`** — a clean side-by-side presentation showing:
    - **01 // Stickers Applied** (full assembled sheet)
-   - **02 // Backing Sheet with Placement Labels** (empty backing ready for assembly)
+   - **02 // Clean Backing Sheet (No Silhouettes)** (clean printable backing ready for Kiss-Cut + Die-Cut printing)
 
 ### 6. Ruthless Visual QA (Mandatory)
 Inspect **all** rendered PNGs with `read_file` before finishing:
 - Check every extracted sticker on a **dark background** to verify zero gray shadow halos, zero checkerboard residue, and intact white borders.
-- Check the **empty backing card** to verify every sticker-name placement label sits cleanly inside its soft-filled contour silhouette (with no dashed outline strokes) with high contrast and zero clipped letters.
-- Check the **applied sheet** to verify zero overlapping stickers, zero peeking placement silhouettes, clean header clearance, and natural alignment with surrounding props.
+- Check the **clean backing sheet** to verify zero stray silhouettes or placement labels remain, clean margins, balanced grid dividers/props, and crisp typography.
+- Check the **applied sheet** to verify zero overlapping stickers, clean header/footer clearance, and exact visual alignment with surrounding props matching the recorded `(X, Y)` coordinates.
 - Verify exact pixel dimensions, `300 DPI` / `600 DPI` metadata, and `hasAlpha: True` on every exported PNG (backing sheets and both `300dpi/` and `600dpi/` sticker sets) via `python scripts/inspect_png.py <files...>`.
 
 ### 7. Export Deliverables & Cricut Import Guide
@@ -121,7 +122,7 @@ Organize all outputs cleanly inside `<project-slug>-sticker-backing/`:
 - `cricut-stickers-png/600dpi/01-*.png` … `06-*.png` — Alpha-sanitized 600 DPI transparent PNGs (2× resolution) with `600 DPI` metadata.
 - `sheet-with-stickers-applied-300dpi.png` — Full visual placement reference.
 - `before-and-after-peel-showcase.png` — Side-by-side presentation preview.
-- `CRICUT_IMPORT_GUIDE.md` — Table of exact `Width × Height` (in inches, Lock Proportions ON) plus both 300 DPI and 600 DPI file paths and pixel dimensions for the backing card and each individual sticker so every sticker matches its backing slot 1:1.
+- `CRICUT_IMPORT_GUIDE.md` — Step-by-step **Kiss-Cut stickers + Die-Cut backing sheet** setup plus a table of exact `Width × Height` and top-left **`(X, Y)` Position coordinates** (in inches, Lock Proportions ON, Backing anchored at `X: 0.00", Y: 0.00"`), along with both 300 DPI and 600 DPI file paths and pixel dimensions.
 
 ---
 
