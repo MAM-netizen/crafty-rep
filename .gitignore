@@ -1,0 +1,22 @@
+# OS metadata
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Editors / temporary files
+.vscode/
+*.tmp
+*.bak
+*.swp
+*~

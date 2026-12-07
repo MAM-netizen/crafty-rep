@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "graphic-designer": {
+      "commit": "0101241a67839a482b38435fa5eb420551de5859",
+      "computedHash": "01ec17e77439b12a40720b53464ee1bfff63486965979c5c575ffdb44dc2bb43",
+      "skillPath": "skills/graphic-designer/SKILL.md",
+      "source": "aicodedecode/awesome-muse-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

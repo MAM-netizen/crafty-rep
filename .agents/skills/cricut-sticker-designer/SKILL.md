@@ -1,0 +1,142 @@
+---
+name: cricut-sticker-designer
+description: >-
+  End-to-end graphic design and Cricut Print-Then-Cut production workflow for vinyl sticker sets
+  and mutually-completing backing sheets. Combines graphic design fundamentals (hierarchy, grids,
+  typography, cohesive color systems, ruthless visual QA) with Cricut-ready asset extraction,
+  stray-pixel sanitization, exact-trim backing card design (default 6.45" x 9.825" @ 300 DPI),
+  clean sticker-name placement guides, and Cricut Design Space import sizing guides. Use whenever
+  the user wants to design vinyl stickers from scratch or provided assets, create a complementary
+  sticker backing sheet, or export Cricut Print-Then-Cut sticker packs.
+category: creative-design
+---
+
+# Cricut Vinyl Sticker & Complementary Backing Sheet Designer
+
+Create cohesive, print-ready vinyl sticker sets and illustrated backing cards where **the backing completes the stickers and vice versa**, packaged for separate import into **Cricut Design Space (Print Then Cut)**.
+
+---
+
+## Core Design Principles (Graphic Design Craft)
+
+Apply these fundamentals to every sticker and backing card:
+
+1. **Hierarchy answers three questions**: What is this? Why should I care? What is the punchline/action? Use size, weight, color contrast, and position so every sticker passes the **5-second squint test** at physical 2"–3" size.
+2. **Grids create order**: Align the backing sheet to a balanced multi-row grid (e.g., `2 × 3` for 6 stickers) with consistent margins and breathing room (`>= 0.20"`–`0.30"` visual gutters).
+3. **Typography discipline**: Limit to **2 typefaces** (one expressive display face for headlines/badges, one clean mono or sans for labels/specs). Keep text crisp, optically centered, and free of collisions with wires, borders, or props.
+4. **Color with purpose**: Extract and lock a unified palette from the user's assets (matching the exact ink outline hue—e.g., warm espresso `#3B2318` for storybook sets or obsidian `#11131A` for bold vector sets—plus 1 dominant color, 1–2 accents, and warm/neutral paper tones).
+5. **Mutual Storytelling ("Backing Completes Stickers & Vice Versa")**:
+   - **Stickers Applied**: The backing is a continuous scene/world (e.g., multi-room home, desk, landscape, or workshop) whose props, lighting, and architecture extend seamlessly beyond each sticker's white vinyl border—while the stickers populate and bring the backing scene to life.
+   - **Clean Placement Guides**: Underneath each sticker's exact silhouette sits an inset (`96%` scale) subtle dashed outline with **only the sticker's name** (e.g., `01 — SPREADING HOLIDAY CHEER`)—completely hidden once mounted, making hand-assembly fast and unmistakable without unnecessary after-peel doodles or jokes.
+
+---
+
+## Default Production Specs (Cricut Print-Then-Cut Workflow)
+
+Unless the user specifies different dimensions or counts, use these proven defaults:
+
+- **Format Distinction (Always Confirm Which Format)**:
+  - **Sticker Sheet (Default)**: A multi-sticker sheet (`6.45" × 9.825"`) with **6 individual stickers** imported separately to Cricut alongside the sheet backing. Includes dashed `96%`-inset placement silhouettes with **only the sticker name** for fast assembly. The backing is a **disposable sticker sheet**, **not** a keepsake card—never add "keep as a keepsake card" copy or after-peel doodles.
+  - **Cardstock Product Backing Card**: Used for **large individual die-cut vinyl stickers** (e.g., packaged loose in a clear sleeve/poly bag). **No placement slots, pockets, or dashed outlines**—since the stickers are already die-cut ready. Instead, design a clean retail display card with brand/collection header, complementary framing or atmospheric backdrop, an uncluttered central display zone so the die-cut sticker(s) pop, and optional retail details (vinyl specs, social/shop handle, and **optional hang-hole safe zone** — always keep the hang hole as an option and confirm with the user whether to include one).
+
+---
+
+## Brand Identity (`Zapcraft Studio`)
+
+Use the bundled official **Zapcraft Studio** wordmark assets in `resources/brand/` on sticker sheets and cardstock product backing cards:
+
+- **Gold Wordmark (`#FCBC3C` with warm cream outline)**:
+  - Full: `resources/brand/zapcraft-studio-logo-gold.png`
+  - Tight-trimmed (`609 × 354`, ~`1.72:1` aspect): `resources/brand/zapcraft-studio-logo-gold-trimmed.png`
+  - **Best on**: Dark or rich surfaces (deep holiday green, espresso, navy, crimson, charcoal, or dark badges/pills).
+- **Red Wordmark (`#DC3434` with warm cream outline)**:
+  - Full: `resources/brand/zapcraft-studio-logo-red.png`
+  - Tight-trimmed (`609 × 354`, ~`1.72:1` aspect): `resources/brand/zapcraft-studio-logo-red-trimmed.png`
+  - **Best on**: Light, warm cream, off-white, or pastel surfaces.
+- **Usage Rules**:
+  - Always preserve the original aspect ratio (`~1.72:1`) and natural upward slant — never stretch, rotate flat, or crowd the logo against borders.
+  - Because macOS CoreSVG blocks external `<image href>` file paths, composite the trimmed PNG onto the rasterized `300 DPI` backing PNG using Swift `CoreGraphics` (and optionally embed it as a `data:image/png;base64,...` URI inside the master `.svg` for external vector editors).
+- **Sticker Count**: **6 individual die-cut stickers** (imported separately into Cricut Design Space).
+- **Sticker Sheet Size**: **`6.45" × 9.825"`** exact trim (`1935 × 2948 px` @ **300 DPI**; also export a **600 DPI** `3870 × 5895 px` version if Cricut Design Space triggers a false-positive low-resolution warning on tall sheets), imported separately into Cricut Design Space (Cricut's own Add Bleed toggle handles edge bleed).
+- **Sticker Border**: Clean, uniform solid `#FFFFFF` die-cut vinyl rim (`~2–2.5 mm`) over a pure transparent alpha channel—no drop shadows baked onto the transparent PNG.
+- **Cricut Alpha Hygiene**: Every sticker PNG MUST contain **one single connected opaque region** with zero stray semi-transparent pixels or checkerboard artifacts (prevents Cricut from cutting phantom dots).
+
+---
+
+## Step-by-Step Workflow
+
+### 1. Read the Brief & Gather Assets
+Confirm (or infer from provided files):
+- Theme, brand/audience, and tone (e.g., playful Taglish holiday, bold tech vector, cozy botanical).
+- Sticker count (default 6) and backing dimensions (default `6.45" × 9.825"`).
+- User-provided assets (uploaded images, sample stickers, graphics, or local file paths). If an upload fails in chat, accept a direct local file path and inspect it with `read_file`.
+
+### 2. Pre-Build Approval Gate: Collection Title, Typography & Product Specs (Mandatory)
+**Before generating final sticker artwork or the final backing sheet**, present concise, curated choices to the user (using `ask_question` or a short structured list) and wait for their selection to avoid unnecessary iterations:
+1. **Backing Sheet Collection Title & Subtitle**: Propose **3–4 distinct options** matching the pack's tone (e.g., playful Taglish, punchy English, cozy editorial) along with a recommended pick.
+2. **Typography Direction (for Stickers & Backing)**: Propose **2–3 typeface/lettering pairings** (display face + secondary/mono face, weight, outline/fill treatment) and confirm any **sticker copy** before rendering.
+3. **Product Specs (Never Assume)**: Always ask the user before printing any material or product specs on the backing sheet or card (e.g., glossy vs. matte vinyl, waterproof/weatherproof, laminate finish, shop handles). Never invent unconfirmed specs.
+
+Do **not** skip this gate unless the user explicitly says to surprise them or already provided exact final titles, typography, and product specs.
+
+### 3. Design or Extract & Sanitize All Stickers
+- **If designing from scratch**: Author clean vector SVGs (`3.0"` finished on `3.25"` artboard = `975 × 975 px` @ 300 DPI) with bold consistent outlines, cel/duotone shading, and a smooth single-loop `#FFFFFF` vinyl border generated via `scripts/diecut_contour.swift`.
+- **If using user-provided sticker assets**:
+  - Inspect each source image (`read_file` + edge color probe) to classify its background:
+    - *Flat beige/gray background* → flood-fill from image borders up to the pure-white vinyl rim (`scripts/extract_sticker.swift`).
+    - *White background with drop shadow* or *fake checkerboard background* → segment artwork pixels by darkness/chroma, compute Euclidean Distance Transform, and rebuild a spotless pure `#FFFFFF` die-cut vinyl border.
+  - Run `scripts/cricut_sanitize.swift` on **every** sticker PNG to strip disconnected stray edge pixels and embed `300 DPI` PNG metadata.
+
+### 4. Design the Backing (Sticker Sheet vs. Cardstock Product Backing Card)
+1. **If designing a Sticker Sheet**:
+   - Trace each sanitized sticker's exact closed cubic Bézier contour with `scripts/diecut_contour.swift` (`offset = 1`).
+   - Build the sheet in scalable vector SVG at exact `W × H` (`1935 × 2948` for `6.45" × 9.825"` @ 300 DPI) with a continuous scene extending each sticker's world, plus **96%-inset dashed placement silhouettes with just the sticker name** centered inside each slot.
+   - Footer: Optional concise sticker-sheet strip (e.g., brand name, pack count, or vinyl spec — never "keepsake card" copy).
+2. **If designing a Cardstock Product Backing Card (for large die-cut stickers)**:
+   - **Do NOT add placement slots, pockets, or dashed outlines**—the stickers are already die-cut ready.
+   - Build a clean retail display card at the requested cardstock dimensions (300 DPI) with brand/collection header, complementary border/background art, a clean open central zone where the loose die-cut sticker(s) sit with high contrast, and optional hang-hole clearance / vinyl spec / shop handle.
+3. Rasterize the backing SVG to `300 DPI` PNG with `scripts/svg2png.swift`.
+
+### 5. Composite Reference & Showcase Mockups
+Using Swift `CoreGraphics` (never `<image href>` inside macOS CoreSVG, which blocks external file URIs):
+1. Render **`sheet-with-stickers-applied-300dpi.png`** — all stickers mounted at their exact target coordinates with subtle realistic vinyl drop shadows.
+2. Render **`before-and-after-peel-showcase.png`** — a clean side-by-side presentation showing:
+   - **01 // Stickers Applied** (full assembled sheet)
+   - **02 // Backing Sheet with Placement Labels** (empty backing ready for assembly)
+
+### 6. Ruthless Visual QA (Mandatory)
+Inspect **all** rendered PNGs with `read_file` before finishing:
+- Check every extracted sticker on a **dark background** to verify zero gray shadow halos, zero checkerboard residue, and intact white borders.
+- Check the **empty backing card** to verify every sticker-name placement label sits cleanly inside its dashed silhouette with high contrast and zero clipped letters.
+- Check the **applied sheet** to verify zero overlapping stickers, zero peeking dashed pocket lines, clean header clearance, and natural alignment with surrounding props.
+- Verify exact pixel dimensions, `300 DPI`, and `hasAlpha: yes` on every PNG via `sips`.
+
+### 7. Export Deliverables & Cricut Import Guide
+Organize all outputs cleanly inside `<project-slug>-sticker-backing/`:
+- `backing-sheet-cricut-<W>x<H>.png` — Exact-trim 300 DPI PNG ready for Cricut Print-Then-Cut.
+- `backing-sheet-vector.svg` — Master scalable vector backing file.
+- `cricut-stickers-png/01-*.png` … `06-*.png` — Alpha-sanitized 300 DPI transparent PNGs ready to upload individually into Cricut Design Space.
+- `sheet-with-stickers-applied-300dpi.png` — Full visual placement reference.
+- `before-and-after-peel-showcase.png` — 3-state presentation preview.
+- `CRICUT_IMPORT_GUIDE.md` — Table of exact `Width × Height` (in inches, Lock Proportions ON) to enter in Cricut Design Space for the backing card and each individual sticker so every sticker matches its backing slot 1:1.
+
+---
+
+## Bundled Helper Scripts (`scripts/`)
+
+Compile on macOS with `swiftc -O -module-cache-path /tmp/clang-cache <script.swift> -o /tmp/<bin>`:
+
+- `scripts/svg2png.swift` — Rasterizes SVG to exact pixel dimensions with `300 DPI` metadata and full alpha transparency via `Cocoa`/`CoreGraphics`.
+- `scripts/diecut_contour.swift` — Computes a 2D Euclidean Distance Transform + Marching Squares + arc-length resampled Catmull-Rom cubic Bézier contour (`M ... C ... Z`) from any SVG or transparent PNG.
+- `scripts/extract_sticker.swift` — Probes edge colors and extracts die-cut stickers from flat beige/gray backgrounds.
+- `scripts/rebuild_white_border.swift` — Segments colored/ink artwork from white-shadow or fake-checkerboard backgrounds and rebuilds a clean solid `#FFFFFF` vinyl border via Euclidean Distance Transform.
+- `scripts/cricut_sanitize.swift` — Keeps only the single largest connected opaque component, removing stray semi-transparent speckles for clean Cricut Print-Then-Cut tracing.
+
+---
+
+## macOS / CoreSVG Technical Pitfalls to Avoid
+
+- **No `<textPath>`**: macOS CoreSVG ignores `<textPath>`; place curved arc text mathematically per character with `translate(x,y) rotate(deg)`.
+- **Optical Vertical Centering**: CoreSVG shifts `dominant-baseline="central"` slightly high on uppercase display text; compute optical cap-height center via `y = cy + fontSize * 0.35`.
+- **No External `<image href>` in CoreSVG**: Composite raster stickers onto vector-rendered PNGs using Swift `CGContext` instead.
+- **No `qlmanage` in sandbox**: Always rasterize with `scripts/svg2png.swift` and compile Swift with `-module-cache-path /tmp/clang-cache`.
