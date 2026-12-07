@@ -56,8 +56,8 @@ Use the bundled official **Zapcraft Studio** wordmark assets in `resources/brand
 - **Usage Rules**:
   - Always preserve the original aspect ratio (`~1.72:1`) and natural upward slant — never stretch, rotate flat, or crowd the logo against borders.
   - To keep master `.svg` files self-contained across macOS, Windows, and external vector editors, embed the trimmed PNG as a `data:image/png;base64,...` URI (or composite with Pillow when targeting raster-only outputs).
-- **Sticker Count**: **6 individual die-cut stickers** (imported separately into Cricut Design Space).
-- **Sticker Sheet Size**: **`6.45" × 9.825"`** exact trim (`1935 × 2948 px` @ **300 DPI**; also export a **600 DPI** `3870 × 5895 px` version if Cricut Design Space triggers a false-positive low-resolution warning on tall sheets), imported separately into Cricut Design Space (Cricut's own Add Bleed toggle handles edge bleed).
+- **Sticker Count**: **6 individual die-cut stickers** (imported separately into Cricut Design Space), exported in **both 300 DPI (`cricut-stickers-png/300dpi/`) and 600 DPI (`cricut-stickers-png/600dpi/`)** at their exact physical print dimensions so Cricut Design Space never flags low-resolution warnings.
+- **Sticker Sheet Size**: **`6.45" × 9.825"`** exact trim — export **both** **300 DPI** (`1935 × 2948 px`) and **600 DPI** (`3870 × 5895 px`) PNGs, imported separately into Cricut Design Space (Cricut's own Add Bleed toggle handles edge bleed).
 - **Sticker Border**: Clean, uniform solid `#FFFFFF` die-cut vinyl rim (`~2–2.5 mm`) over a pure transparent alpha channel—no drop shadows baked onto the transparent PNG.
 - **Cricut Alpha Hygiene**: Every sticker PNG MUST contain **one single connected opaque region** with zero stray semi-transparent pixels or checkerboard artifacts (prevents Cricut from cutting phantom dots).
 
@@ -85,7 +85,8 @@ Do **not** skip this gate unless the user explicitly says to surprise them or al
   - Inspect each source image (`read_file` + edge color probe via `python scripts/extract_sticker.py probe <img_path>`) to classify its background:
     - *Flat beige/gray background* → flood-fill from image borders up to the pure-white vinyl rim (`python scripts/extract_sticker.py extract <in> <out.png> beige`).
     - *White background with drop shadow* or *fake checkerboard background* → segment artwork pixels by darkness/chroma, compute Euclidean Distance Transform, and rebuild a spotless pure `#FFFFFF` die-cut vinyl border (`python scripts/rebuild_white_border.py`).
-  - Run `python scripts/cricut_sanitize.py` on **every** sticker PNG to strip disconnected stray edge pixels and embed `300 DPI` PNG metadata.
+  - Run `python scripts/cricut_sanitize.py <in.png> <out.png> <dpi>` on **every** sticker PNG to strip disconnected stray edge pixels and embed exact DPI metadata.
+  - Once final physical sticker dimensions are locked on the backing grid, export **every sticker at both 300 DPI (`cricut-stickers-png/300dpi/01-*.png` … `06-*.png`) and 600 DPI (`cricut-stickers-png/600dpi/01-*.png` … `06-*.png`)** sized to their exact physical print pixel dimensions (`width_in × 300` and `width_in × 600`), alpha-sanitized as a single connected component with explicit `300` / `600` DPI metadata.
 
 ### 4. Design the Backing (Sticker Sheet vs. Cardstock Product Backing Card)
 1. **If designing a Sticker Sheet**:
@@ -109,16 +110,18 @@ Inspect **all** rendered PNGs with `read_file` before finishing:
 - Check every extracted sticker on a **dark background** to verify zero gray shadow halos, zero checkerboard residue, and intact white borders.
 - Check the **empty backing card** to verify every sticker-name placement label sits cleanly inside its dashed silhouette with high contrast and zero clipped letters.
 - Check the **applied sheet** to verify zero overlapping stickers, zero peeking dashed pocket lines, clean header clearance, and natural alignment with surrounding props.
-- Verify exact pixel dimensions, `300 DPI`, and `hasAlpha: True` on every PNG via `python scripts/inspect_png.py <files...>`.
+- Verify exact pixel dimensions, `300 DPI` / `600 DPI` metadata, and `hasAlpha: True` on every exported PNG (backing sheets and both `300dpi/` and `600dpi/` sticker sets) via `python scripts/inspect_png.py <files...>`.
 
 ### 7. Export Deliverables & Cricut Import Guide
 Organize all outputs cleanly inside `<project-slug>-sticker-backing/`:
 - `backing-sheet-cricut-<W>x<H>.png` — Exact-trim 300 DPI PNG ready for Cricut Print-Then-Cut.
+- `backing-sheet-cricut-<W>x<H>-600dpi.png` — Exact-trim 600 DPI high-res PNG backup for Cricut Print-Then-Cut.
 - `backing-sheet-vector.svg` — Master scalable vector backing file.
-- `cricut-stickers-png/01-*.png` … `06-*.png` — Alpha-sanitized 300 DPI transparent PNGs ready to upload individually into Cricut Design Space.
+- `cricut-stickers-png/300dpi/01-*.png` … `06-*.png` — Alpha-sanitized 300 DPI transparent PNGs at exact physical print size.
+- `cricut-stickers-png/600dpi/01-*.png` … `06-*.png` — Alpha-sanitized 600 DPI transparent PNGs (2× resolution) with `600 DPI` metadata.
 - `sheet-with-stickers-applied-300dpi.png` — Full visual placement reference.
-- `before-and-after-peel-showcase.png` — 3-state presentation preview.
-- `CRICUT_IMPORT_GUIDE.md` — Table of exact `Width × Height` (in inches, Lock Proportions ON) to enter in Cricut Design Space for the backing card and each individual sticker so every sticker matches its backing slot 1:1.
+- `before-and-after-peel-showcase.png` — Side-by-side presentation preview.
+- `CRICUT_IMPORT_GUIDE.md` — Table of exact `Width × Height` (in inches, Lock Proportions ON) plus both 300 DPI and 600 DPI file paths and pixel dimensions for the backing card and each individual sticker so every sticker matches its backing slot 1:1.
 
 ---
 
