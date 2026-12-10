@@ -101,12 +101,12 @@
         letter-spacing="4" fill="#FFF6E5">★ PINOY HOLIDAY PACK ★</text>
 
   <!-- Main Display Title with Extruded Espresso Drop Shadow -->
-  <text x="974.5" y="231.0" text-anchor="middle"
-        font-family="Georgia, 'Times New Roman', serif" font-size="112" font-weight="900"
-        letter-spacing="4" fill="#3B1A12" stroke="#3B1A12" stroke-width="18" stroke-linejoin="round" paint-order="stroke fill">PASKO SA BARANGAY</text>
-  <text x="967.5" y="222" text-anchor="middle"
-        font-family="Georgia, 'Times New Roman', serif" font-size="112" font-weight="900"
-        letter-spacing="4" fill="#F8C967" stroke="#3B1A12" stroke-width="10" stroke-linejoin="round" paint-order="stroke fill">PASKO SA BARANGAY</text>
+  <text x="973.5" y="222.0" text-anchor="middle"
+        font-family="Georgia, 'Times New Roman', serif" font-size="82" font-weight="900"
+        letter-spacing="2.0" fill="#3B1A12" stroke="#3B1A12" stroke-width="15" stroke-linejoin="round" paint-order="stroke fill">SANTA KLAWS SA BARANGAY</text>
+  <text x="967.5" y="214.0" text-anchor="middle"
+        font-family="Georgia, 'Times New Roman', serif" font-size="82" font-weight="900"
+        letter-spacing="2.0" fill="#F8C967" stroke="#3B1A12" stroke-width="8.5" stroke-linejoin="round" paint-order="stroke fill">SANTA KLAWS SA BARANGAY</text>
 
   <!-- Crimson Swallowtail Subtitle Ribbon -->
   <g id="subtitle-ribbon">

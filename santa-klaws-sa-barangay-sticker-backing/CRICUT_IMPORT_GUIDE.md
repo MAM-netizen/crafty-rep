@@ -1,6 +1,6 @@
-# Cricut Design Space Import & Placement Guide — Pasko sa Barangay (6-Piece Sticker Set)
+# Cricut Design Space Import & Placement Guide — Santa Klaws sa Barangay (6-Piece Sticker Set)
 
-**Collection:** Pasko sa Barangay — *Aguinaldo, Asong Galit & GCash Edition*  
+**Collection:** Santa Klaws sa Barangay — *Aguinaldo, Asong Galit & GCash Edition*  
 **Brand:** Zapcraft Studio  
 **Sheet Trim Size:** `6.45" × 9.825"` (`1935 × 2948 px` @ 300 DPI; `3870 × 5895 px` @ 600 DPI also included)
 
