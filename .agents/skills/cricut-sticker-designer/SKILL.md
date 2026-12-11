@@ -59,9 +59,13 @@ Use the bundled official **Zapcraft Studio** wordmark assets in `resources/brand
   - To keep master `.svg` files self-contained across macOS, Windows, and external vector editors, embed the trimmed PNG as a `data:image/png;base64,...` URI (or composite with Pillow when targeting raster-only outputs).
 - **Sticker Count**: **6 individual stickers** (Kiss-Cut on a Sticker Sheet; Die-Cut when packaged on a Cardstock Product Backing Card), imported separately into Cricut Design Space and exported in **both 300 DPI (`cricut-stickers-png/300dpi/`) and 600 DPI (`cricut-stickers-png/600dpi/`)** at their exact physical print dimensions so Cricut Design Space never flags low-resolution warnings.
 - **Sticker Sheet Size**: **`6.45" × 9.825"`** exact trim — export **both** **300 DPI** (`1935 × 2948 px`) and **600 DPI** (`3870 × 5895 px`) PNGs, imported separately into Cricut Design Space (Cricut's own Add Bleed toggle handles edge bleed).
-- **Sticker Border**: Clean, uniform solid `#FFFFFF` die-cut vinyl rim (`~2–2.5 mm`) over a pure transparent alpha channel—no drop shadows baked onto the transparent PNG.
-- **Cricut Alpha Hygiene**: Every sticker PNG MUST contain **one single connected opaque region** with zero stray semi-transparent pixels or checkerboard artifacts (prevents Cricut from cutting phantom dots).
-- **Cricut Cutline Smoothness**: Every sticker PNG MUST undergo padded Euclidean rolling-ball closing/opening + continuous SDF Gaussian smoothing (auto-scaled in `cricut_sanitize.py` from `r_close=28, r_open=10, sigma=12` @ 600 DPI; `14, 5, 6` @ 300 DPI) so Cricut Design Space traces smooth, blade-friendly curves (`cutline=SMOOTH`, `j3_max <= 1.5 px`, `comps=1/1`, zero tight hairpin notches).
+- **Newly Designed Stickers (Default — Clean Transparent Background, No Baked Border)**:
+  - Export clean artwork and lettering directly on a **pure transparent background** (`RGBA`, `alpha = 0` outside the artwork, zero white/solid backdrop, zero baked `#FFFFFF` vinyl border, zero drop shadows, zero stray semi-transparent specks or checkerboard artifacts).
+  - Separate letters, stars, badges, and floating props intentionally remain separate opaque elements on transparent alpha—**Cricut Design Space** applies the sticker border via **Create Sticker** (or **Offset → Flatten**).
+  - Do **NOT** bake a white die-cut border (`diecut_contour.py`) or run single-component contour smoothing (`cricut_sanitize.py`) on borderless designs unless the user explicitly asks for a baked border.
+- **Pre-Bordered Stickers (User-Provided Assets That Already Have Die-Cut Borders)**:
+  - Preserve/purify the clean solid `#FFFFFF` die-cut vinyl rim (`~2–2.5 mm`) over pure transparent alpha with zero baked drop shadows.
+  - Enforce **Cricut Alpha Hygiene** (`comps=1/1`, single connected opaque region, zero stray semi-transparent pixels) and **Cricut Cutline Smoothness** via `cricut_sanitize.py` (padded Euclidean rolling-ball closing/opening + continuous SDF Gaussian smoothing; default `r_close=28, r_open=10, sigma=12` @ 600 DPI / `14, 5, 6` @ 300 DPI, or stronger e.g. `48, 12, 14` @ 600 DPI for intricate notches; `cutline=SMOOTH`, `j3_max <= 1.5 px`).
 
 ---
 
@@ -82,12 +86,14 @@ Confirm (or infer from provided files):
 Do **not** skip this gate unless the user explicitly says to surprise them or already provided exact final titles, typography, and product specs.
 
 ### 3. Design or Extract & Sanitize All Stickers
-- **If designing from scratch**: Author clean vector SVGs (`3.0"` finished on `3.25"` artboard = `975 × 975 px` @ 300 DPI) with bold consistent outlines, cel/duotone shading, and a smooth single-loop `#FFFFFF` vinyl border generated via `python scripts/diecut_contour.py`.
-- **If using user-provided sticker assets**:
+- **If designing from scratch (Default: Borderless Transparent PNG)**:
+  - Author clean artwork (vector SVG or high-res raster) directly on a **pure transparent background** (`3.0"` finished on `3.25"` artboard or target physical dimensions) with bold consistent outlines/clean edges and **no baked `#FFFFFF` die-cut border**—let Cricut Design Space generate the sticker border.
+  - Export every sticker at **both 300 DPI (`cricut-stickers-png/300dpi/01-*.png` … `06-*.png`) and 600 DPI (`cricut-stickers-png/600dpi/01-*.png` … `06-*.png`)** sized to exact physical print pixel dimensions (`width_in × 300` and `width_in × 600`) with explicit `300` / `600` DPI metadata and clean transparent alpha. Do **not** run `cricut_sanitize.py` on borderless designs, because single-component filtering drops disconnected letters and floating accents. *(Only add a baked white border via `python scripts/diecut_contour.py` if the user explicitly requests pre-bordered stickers.)*
+- **If using user-provided sticker assets that already have die-cut borders**:
   - Inspect each source image (`read_file` + edge color probe via `python scripts/extract_sticker.py probe <img_path>`) to classify its background:
     - *Flat beige/gray background* → flood-fill from image borders up to the pure-white vinyl rim (`python scripts/extract_sticker.py extract <in> <out.png> beige`).
     - *White background with drop shadow* or *fake checkerboard background* → segment artwork pixels by darkness/chroma, compute Euclidean Distance Transform, and rebuild a spotless pure `#FFFFFF` die-cut vinyl border (`python scripts/rebuild_white_border.py`).
-  - Run `python scripts/cricut_sanitize.py <in.png> <out.png> <dpi>` on **every** sticker PNG to strip disconnected stray edge pixels, apply DPI-scaled Euclidean + SDF contour smoothing (`--no-smooth` or `--r-close`/`--r-open`/`--sigma` overrides available), purify the `#FFFFFF` outer rim, and embed exact DPI metadata.
+  - Run `python scripts/cricut_sanitize.py <in.png> <out.png> <dpi>` on **every** pre-bordered sticker PNG to strip disconnected stray edge pixels, apply DPI-scaled Euclidean + SDF contour smoothing (`--no-smooth` or `--r-close`/`--r-open`/`--sigma` overrides available), purify the `#FFFFFF` outer rim, and embed exact DPI metadata.
   - Once final physical sticker dimensions are locked on the backing grid, export **every sticker at both 300 DPI (`cricut-stickers-png/300dpi/01-*.png` … `06-*.png`) and 600 DPI (`cricut-stickers-png/600dpi/01-*.png` … `06-*.png`)** sized to their exact physical print pixel dimensions (`width_in × 300` and `width_in × 600`), alpha-sanitized as a single connected component with explicit `300` / `600` DPI metadata.
 
 ### 4. Design the Backing (Sticker Sheet vs. Cardstock Product Backing Card)
@@ -102,41 +108,41 @@ Do **not** skip this gate unless the user explicitly says to surprise them or al
 
 ### 5. Composite Reference & Showcase Mockups
 Using Python **Pillow** (cross-platform on macOS and Windows; avoid relying on macOS CoreSVG for external `<image href>` URIs):
-1. Render **`sheet-with-stickers-applied-300dpi.png`** — all stickers mounted at their exact target coordinates with subtle realistic vinyl drop shadows.
+1. Render **`sheet-with-stickers-applied-300dpi.png`** — all stickers mounted at their exact target coordinates with subtle realistic vinyl drop shadows. *(For newly designed borderless stickers, keep the exported `cricut-stickers-png/` files strictly borderless on transparent alpha even if a mockup previews how they sit on the sheet.)*
 2. Render **`before-and-after-peel-showcase.png`** — a clean side-by-side presentation showing:
    - **01 // Stickers Applied** (full assembled sheet)
    - **02 // Clean Backing Sheet (No Silhouettes)** (clean printable backing ready for Kiss-Cut + Die-Cut printing)
 
 ### 6. Ruthless Visual QA (Mandatory)
 Inspect **all** rendered PNGs with `read_file` before finishing:
-- Check every extracted sticker on a **dark background** to verify zero gray shadow halos, zero checkerboard residue, and intact white borders.
+- **Borderless newly designed stickers**: Inspect on **dark and light backgrounds** to verify a pure transparent background (`alpha = 0` outside artwork), crisp unclipped edges, zero white/gray fringe halos, zero checkerboard residue, and zero stray specks. Verify exact pixel dimensions, `300 DPI` / `600 DPI` metadata, and `hasAlpha: True` via `python scripts/inspect_png.py <files...>` (multiple opaque components are expected when letters or accents are separate elements).
+- **Pre-bordered stickers**: Inspect on a **dark background** to verify zero gray shadow halos, zero checkerboard residue, and intact `#FFFFFF` borders. Verify exact pixel dimensions, `300 DPI` / `600 DPI` metadata, `hasAlpha: True`, and cutline smoothness (`comps=1/1`, `cutline=SMOOTH`, `j3_max <= 1.5 px`) via `python scripts/inspect_png.py <files...>` plus dark-background / zoomed edge inspection.
 - Check the **clean backing sheet** to verify zero stray silhouettes or placement labels remain, clean margins, balanced grid dividers/props, and crisp typography.
 - Check the **applied sheet** to verify zero overlapping stickers, clean header/footer clearance, and exact visual alignment with surrounding props matching the recorded `(X, Y)` coordinates.
-- Verify exact pixel dimensions, `300 DPI` / `600 DPI` metadata, `hasAlpha: True`, and cutline smoothness (`comps=1/1`, `cutline=SMOOTH`, `j3_max <= 1.5 px`) on every exported PNG (backing sheets and both `300dpi/` and `600dpi/` sticker sets) via `python scripts/inspect_png.py <files...>` plus dark-background / zoomed edge inspection.
 
 ### 7. Export Deliverables & Cricut Import Guide
 Organize all outputs cleanly inside `<project-slug>-sticker-backing/`:
 - `backing-sheet-cricut-<W>x<H>.png` — Exact-trim 300 DPI PNG ready for Cricut Print-Then-Cut.
 - `backing-sheet-cricut-<W>x<H>-600dpi.png` — Exact-trim 600 DPI high-res PNG backup for Cricut Print-Then-Cut.
 - `backing-sheet-vector.svg` — Master scalable vector backing file.
-- `cricut-stickers-png/300dpi/01-*.png` … `06-*.png` — Alpha-sanitized 300 DPI transparent PNGs at exact physical print size.
-- `cricut-stickers-png/600dpi/01-*.png` … `06-*.png` — Alpha-sanitized 600 DPI transparent PNGs (2× resolution) with `600 DPI` metadata.
+- `cricut-stickers-png/300dpi/01-*.png` … `06-*.png` — Clean 300 DPI transparent PNGs at exact physical print size (borderless transparent artwork by default for new designs; single-component smoothed `#FFFFFF` rim for pre-bordered stickers).
+- `cricut-stickers-png/600dpi/01-*.png` … `06-*.png` — Clean 600 DPI transparent PNGs (2× resolution) with `600 DPI` metadata.
 - `sheet-with-stickers-applied-300dpi.png` — Full visual placement reference.
 - `before-and-after-peel-showcase.png` — Side-by-side presentation preview.
-- `CRICUT_IMPORT_GUIDE.md` — Step-by-step **Kiss-Cut stickers + Die-Cut backing sheet** setup plus a table of exact `Width × Height` and top-left **`(X, Y)` Position coordinates** (in inches, Lock Proportions ON, Backing anchored at `X: 0.00", Y: 0.00"`), along with both 300 DPI and 600 DPI file paths and pixel dimensions.
+- `CRICUT_IMPORT_GUIDE.md` — Step-by-step **Kiss-Cut stickers + Die-Cut backing sheet** setup plus a table of exact `Width × Height` and top-left **`(X, Y)` Position coordinates** (in inches, Lock Proportions ON, Backing anchored at `X: 0.00", Y: 0.00"`), along with both 300 DPI and 600 DPI file paths and pixel dimensions. For newly designed borderless stickers, instruct the user to apply their desired **Border / Offset** in Cricut Design Space (**Create Sticker** or **Offset**); for pre-bordered stickers, note not to add an extra Offset.
 
 ---
 
 ## Bundled Helper Scripts (`scripts/`)
 
-Cross-platform Python scripts (macOS & Windows; install dependencies once with `pip install -r scripts/requirements.txt`, plus `playwright install chromium` if Chromium/Edge/Chrome is not already available):
+Cross-platform Python scripts (macOS & Windows; install dependencies once with `pip install -r scripts/requirements.txt`, plus `playwright install chromium` if Chromium/Edge/Chrome is not already available). *(Note: `diecut_contour.py`, `rebuild_white_border.py`, and `cricut_sanitize.py` are for **pre-bordered die-cut stickers** or when a baked white border is explicitly requested—do not use them on borderless transparent-background designs.)*
 
 - `scripts/svg2png.py` — Rasterizes SVG to exact pixel dimensions with `300 DPI` (or custom DPI) metadata and full alpha transparency (`resvg_py` / `playwright` / `cairosvg`, with macOS `svg2png.swift` fallback).
-- `scripts/diecut_contour.py` — Computes a 2D Euclidean Distance Transform + Marching Squares + arc-length resampled Catmull-Rom cubic Bézier contour (`M ... C ... Z`) from any SVG or transparent PNG.
-- `scripts/extract_sticker.py` — Probes edge colors and extracts die-cut stickers from flat beige/gray or white+shadow backgrounds.
-- `scripts/rebuild_white_border.py` — Segments colored/ink artwork from white-shadow or fake-checkerboard backgrounds and rebuilds a clean solid `#FFFFFF` vinyl border via Euclidean Distance Transform.
-- `scripts/cricut_sanitize.py` — Keeps only the single largest connected opaque component, smooths outer cutlines via DPI-scaled Euclidean closing/opening + continuous SDF anti-aliasing, purifies `#FFFFFF` outer rims, and embeds exact DPI metadata for clean Cricut Print-Then-Cut tracing.
-- `scripts/inspect_png.py` — Cross-platform PNG QA inspector (dimensions, color mode, DPI metadata, alpha range, plus edge-roughness jitter and `cutline=SMOOTH/ROUGH` verification for transparent stickers).
+- `scripts/diecut_contour.py` — Computes a 2D Euclidean Distance Transform + Marching Squares + arc-length resampled Catmull-Rom cubic Bézier contour (`M ... C ... Z`) from any SVG or transparent PNG (only when baking a white die-cut border).
+- `scripts/extract_sticker.py` — Probes edge colors and extracts pre-bordered die-cut stickers from flat beige/gray or white+shadow backgrounds.
+- `scripts/rebuild_white_border.py` — Segments colored/ink artwork from white-shadow or fake-checkerboard backgrounds and rebuilds a clean solid `#FFFFFF` vinyl border via Euclidean Distance Transform (for pre-bordered stickers).
+- `scripts/cricut_sanitize.py` — For pre-bordered die-cut stickers: keeps only the single largest connected opaque component, smooths outer cutlines via DPI-scaled Euclidean closing/opening + continuous SDF anti-aliasing, purifies `#FFFFFF` outer rims, and embeds exact DPI metadata for clean Cricut Print-Then-Cut tracing.
+- `scripts/inspect_png.py` — Cross-platform PNG QA inspector (dimensions, color mode, DPI metadata, alpha range, plus edge-roughness jitter and `cutline=SMOOTH/ROUGH` verification for pre-bordered transparent stickers).
 
 *(Legacy macOS-only `.swift` equivalents remain in `scripts/` for reference.)*
 
