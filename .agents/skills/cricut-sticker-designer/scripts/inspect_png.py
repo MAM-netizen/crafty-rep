@@ -8,6 +8,9 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _sticker_common import measure_edge_roughness
+
 
 def main() -> int:
     if len(sys.argv) < 2:
@@ -22,10 +25,24 @@ def main() -> int:
             dpi_str = f"{dpi[0]:.1f}x{dpi[1]:.1f}" if dpi else "unset"
             has_alpha = "A" in img.getbands()
             alpha_range = "n/a"
+            cutline_info = ""
             if has_alpha:
                 a = np.array(img.getchannel("A"))
-                alpha_range = f"min={int(a.min())}, max={int(a.max())}"
-            print(f"{p}: {w}x{h} px | mode={img.mode} | dpi={dpi_str} | hasAlpha={has_alpha} ({alpha_range})")
+                a_min, a_max = int(a.min()), int(a.max())
+                alpha_range = f"min={a_min}, max={a_max}"
+                if a_min == 0 and a_max > 0:
+                    m = measure_edge_roughness(a)
+                    cutline = (
+                        "SMOOTH"
+                        if (m["opaque_components"] == 1 and m["bg_components"] == 1 and m["j3_max"] <= 1.5)
+                        else "ROUGH"
+                    )
+                    cutline_info = (
+                        f" | comps={m['opaque_components']}/{m['bg_components']} "
+                        f"| edge={m['edge_px']}px | jitter={m['j3_p95']:.2f}/{m['j3_max']:.2f}px "
+                        f"| cutline={cutline}"
+                    )
+            print(f"{p}: {w}x{h} px | mode={img.mode} | dpi={dpi_str} | hasAlpha={has_alpha} ({alpha_range}){cutline_info}")
     return 0
 
 

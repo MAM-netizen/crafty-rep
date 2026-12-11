@@ -54,7 +54,7 @@ def main() -> int:
     out = np.zeros_like(sub_in)
     sub_inside = ~sub_out
 
-    alpha = np.where(sub_dist > (rad - 1.0), 200, 255).astype(np.uint8)
+    alpha = np.clip(np.round((rad + 0.5 - sub_dist) * 255.0), 0, 255).astype(np.uint8)
     white_rim = sub_inside & (sub_dist > 4.0)
     artwork_area = sub_inside & (sub_dist <= 4.0)
 
