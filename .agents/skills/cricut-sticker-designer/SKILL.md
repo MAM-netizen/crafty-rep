@@ -3,18 +3,24 @@ name: cricut-sticker-designer
 description: >-
   End-to-end graphic design and Cricut Print-Then-Cut production workflow for vinyl sticker sets
   and mutually-completing backing sheets. Combines graphic design fundamentals (hierarchy, grids,
-  typography, cohesive color systems, ruthless visual QA) with Cricut-ready asset extraction,
+  typography, cohesive color systems, ruthless visual QA) with ready-to-paste Google Flow prompt
+  packs for individual vinyl sticker artwork, dropped Flow export extraction and Cricut-ready
   stray-pixel sanitization, exact-trim clean backing sheet design (default 6.45" x 9.825" @ 300/600 DPI)
   with zero printed silhouettes, and exact Cricut Design Space (W, H, X, Y) placement guides for
   single-sheet Kiss-Cut stickers + Die-Cut backing sheet workflows. Use whenever the user wants to
-  design vinyl stickers from scratch or provided assets, create a complementary sticker backing
-  sheet, or export Cricut Print-Then-Cut sticker packs.
+  design vinyl stickers from scratch or provided assets, process Google Flow sticker exports, create
+  a complementary sticker backing sheet, or export Cricut Print-Then-Cut sticker packs.
 category: creative-design
 ---
 
 # Cricut Vinyl Sticker & Complementary Backing Sheet Designer
 
 Create cohesive, print-ready vinyl sticker sets and illustrated backing cards where **the backing completes the stickers and vice versa**, packaged for separate import into **Cricut Design Space (Print Then Cut)**.
+
+## Artwork Generation Boundary (Google Flow Split)
+
+- **Google Flow (User):** Generates all individual vinyl sticker illustrations (`Nano Banana 3`, `1:1` aspect ratio; optional style-reference image from the first approved sticker to lock line weight and palette). **Never invoke Antigravity's built-in `image-generator` for individual vinyl sticker artworks.**
+- **Antigravity (Agent):** Handles concepts & copy, ready-to-paste Google Flow prompt packs, transparent `300 DPI` / `600 DPI` cutout extraction & Cricut sanitization, **kiss-cut sticker sheet layouts**, **cardstock product backing cards**, showcase mockups, and `CRICUT_IMPORT_GUIDE.md`.
 
 ---
 
@@ -86,6 +92,14 @@ Confirm (or infer from provided files):
 Do **not** skip this gate unless the user explicitly says to surprise them or already provided exact final titles, typography, and product specs.
 
 ### 3. Design or Extract & Sanitize All Stickers
+- **If generating new vinyl stickers via Google Flow (Preferred for Illustrated Sticker Sets)**:
+  - After Step 2 approval, provide **Google Flow panel defaults** (`Nano Banana 3`, `Nano Banana 2.1` fallback, `1:1` aspect ratio, optional style-reference image from the first approved sticker to lock line weight and palette across the set) plus **one self-contained copy-paste prompt per sticker** enforcing:
+    - Exact verified text spelling and punctuation (apostrophes, commas, exclamation marks).
+    - Shared style and exact hex color palette across the whole set.
+    - Domain visual accuracy guardrails (e.g., perforated wiffle pickleballs + flat solid paddles, never stringed tennis/badminton rackets).
+    - **Die-cut construction:** ONE continuous pure-white (`#FFFFFF`) die-cut border wrapping artwork and text with zero detached floating islands.
+    - **Extraction-ready background:** Centered with ~10–15% margin on a completely flat, solid medium slate-gray (`#7A7D85`) background with zero drop shadow, zero texture, and zero watermarks (never prompt a white background, which merges with the white die-cut rim).
+  - Once the user drops the Flow exports, inspect **every** render via `read_file` for exact spelling, domain accuracy, continuous white border, and zero watermarks. Match dropped filenames via globbing (Flow exports can contain Unicode ellipses like `…`), convert/normalize them to `01-<slug>.png`..`0N-<slug>.png`, and extract + sanitize via `python scripts/extract_sticker.py` (or a border-connected 4-neighbor corner BFS flood-fill stopping strictly at bright white rim pixels `R>230, G>230, B>230` with a 1-pixel neutral-gray anti-alias fringe cleanup pass) + `python scripts/cricut_sanitize.py` into **both 300 DPI and 600 DPI** Cricut-ready transparent PNGs.
 - **If designing from scratch (Default: Borderless Transparent PNG)**:
   - Author clean artwork (vector SVG or high-res raster) directly on a **pure transparent background** (`3.0"` finished on `3.25"` artboard or target physical dimensions) with bold consistent outlines/clean edges and **no baked `#FFFFFF` die-cut border**—let Cricut Design Space generate the sticker border.
   - Export every sticker at **both 300 DPI (`cricut-stickers-png/300dpi/01-*.png` … `06-*.png`) and 600 DPI (`cricut-stickers-png/600dpi/01-*.png` … `06-*.png`)** sized to exact physical print pixel dimensions (`width_in × 300` and `width_in × 600`) with explicit `300` / `600` DPI metadata and clean transparent alpha. Do **not** run `cricut_sanitize.py` on borderless designs, because single-component filtering drops disconnected letters and floating accents. *(Only add a baked white border via `python scripts/diecut_contour.py` if the user explicitly requests pre-bordered stickers.)*
